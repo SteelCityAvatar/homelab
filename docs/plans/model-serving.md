@@ -56,11 +56,15 @@ build. Items marked ⚠️ get verified at the time, not assumed.
       `model-serving`: 4 cores, 8 GB RAM, 100 GB thin disk, nesting on (2026-11-14).
       On the LAN at `192.168.1.164/24` by DHCP (2026-11-22). ⚠️ Not reserved — reserve
       it on the router before Ollama goes live
-- [ ] Pass the GPU devices in: Resources → Add → **Device Passthrough**
-      (`/dev/nvidia0`, `/dev/nvidiactl`, `/dev/nvidia-uvm`, `/dev/nvidia-uvm-tools`)
-- [ ] Install the **same driver version** inside the container, userspace only
-      (no kernel module)
-- [ ] Verify `nvidia-smi` works **inside** the container
+- [x] Pass the GPU devices in — `pct set 200 --dev0 /dev/nvidia0 --dev1 /dev/nvidiactl
+      --dev2 /dev/nvidia-uvm --dev3 /dev/nvidia-uvm-tools` (= Resources → Add → Device
+      Passthrough), after snapshot `pre-gpu` (2026-12-19)
+- [x] Install the **same driver version** inside, userspace only — `pct push` the
+      host's `.run`, then `--no-kernel-module --silent`, run in host `tmux` (2026-12-19)
+- [x] Verify `nvidia-smi` works **inside** the container — 2070 SUPER, 595.104.02,
+      CUDA 13.2 (2026-12-19)
+- [ ] `onboot` for CT 200 — only after the host boot trigger is proven (a missing
+      `devN` path blocks container start)
 - [ ] **PSU load test — gates Ollama:** ~30 min of large matrix multiplies (PyTorch) in
       one tmux pane, `nvidia-smi` in another, listening to the PSU. Any reboot or
       shutdown under load → replace the PSU (`bom.md` #23 b)

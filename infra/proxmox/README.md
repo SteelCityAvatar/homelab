@@ -28,7 +28,7 @@ IDs: VMs in the 100s, containers in the 200s.
 
 | ID | Type | Name | Resources (limits) | Storage | Network | Created |
 |---|---|---|---|---|---|---|
-| 200 | LXC, unprivileged, nesting | `model-serving` | 4 cores, 8 GB RAM, 512 MB swap | 100 GB thin, `local-lvm` | `vmbr0`, DHCP → `192.168.1.164` (⚠️ not reserved) | 2026-11-14 |
+| 200 | LXC, unprivileged, nesting | `model-serving` | 4 cores, 8 GB RAM, 512 MB swap | 100 GB thin, `local-lvm` | `vmbr0`, DHCP → `192.168.1.164` (⚠️ not reserved) | 2026-11-14. GPU: `dev0`–`dev3` = `/dev/nvidia0`, `nvidiactl`, `nvidia-uvm`, `nvidia-uvm-tools` (2026-12-19). Snapshot `pre-gpu`. No `onboot` until the boot trigger is proven |
 
 Template: `debian-13-standard_13.6-1_amd64.tar.zst` on `local`.
 

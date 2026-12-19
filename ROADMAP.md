@@ -75,9 +75,9 @@ Detailed plan: `docs/plans/model-serving.md`.
 
 - [x] NVIDIA driver on the Proxmox host — 595.104.02 `.run` with DKMS (ADR 0007),
       verified 2026-11-11
-- [ ] LXC with GPU device passthrough — container 200 `model-serving` created
-      2026-11-14, on the LAN at `.164` (2026-11-22); host device files confirmed, boot
-      trigger written 2026-11-24 (unproven until a reboot); passthrough next
+- [x] LXC with GPU device passthrough — container 200 `model-serving` (2026-11-14,
+      `.164`); GPU passed in and driver userspace installed, `nvidia-smi` verified inside
+      2026-12-19. Host boot trigger written 2026-11-24, unproven until a reboot
 - [ ] PSU load test under sustained GPU load, run inside that LXC (`bom.md` #23 c)
 - [ ] Ollama (or llama.cpp) on the 2070 Super
 - [ ] Ollama on the desktop, bound to LAN

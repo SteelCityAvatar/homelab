@@ -1,6 +1,6 @@
 # Handoff — session context
 
-Last updated 2026-11-24. Detailed history: `docs/sessions/`.
+Last updated 2026-12-19. Detailed history: `docs/sessions/`.
 
 **This file is transitional.** Everything durable belongs in `spec.md`, `bom.md`,
 `ROADMAP.md` or an ADR. Fold items in as they close, and delete this file rather
@@ -40,8 +40,8 @@ anything destructive, mark unverified items ⚠️).
    stay on. Reach it by SSH over Tailscale + `tmux attach`.
 4. **Unique Profile on `steel`** (optional, later): run the MCP server on the host
    over SSH so desktop and laptop share one profile.
-5. Then resume model serving: GPU passthrough into CT 200 is remote-safe; the PSU
-   load test and the NVIDIA boot-trigger reboot are on-site only.
+5. Model serving: GPU passthrough into CT 200 is **done** (2026-12-19). What's left
+   (PSU load test, boot-trigger reboot) is on-site only.
 
 ## Server at a glance
 
@@ -50,9 +50,9 @@ Web UI `https://192.168.1.169:8006` · SSH `ssh root@192.168.1.169` (desktop key
 2026-11-24 — Claude Code can run commands with `ssh -o BatchMode=yes root@192.168.1.169
 "<cmd>"`). Boot + VMs on the 970 EVO Plus (ext4 + LVM-thin). Kernel parameter
 `nvme_core.default_ps_max_latency_us=0` (APST off, see incident below).
-Last checked 2026-11-24: up 20 days, load 0.04.
+Last checked 2026-12-19: up 45 days, load 0.02, root filesystem `rw`.
 
-## Current work — remote access (ADR 0008)
+## Remote access (ADR 0008) — working; laptop pending
 
 Log: `docs/sessions/2026-11-24.md`. Runbook: `docs/runbooks/remote-access.md`.
 
@@ -68,7 +68,7 @@ Log: `docs/sessions/2026-11-24.md`. Runbook: `docs/runbooks/remote-access.md`.
       exact date on the admin console's Machines page)
 - [x] Phone on the tailnet; `https://steel:8006` loaded and logged in over **mobile
       data** (Wi-Fi off), 2026-11-24 — remote path verified
-- [ ] Tailscale on the laptop ← next
+- [ ] Tailscale on the laptop
 - [ ] Laptop SSH key — steps above; can be done remotely via the web UI shell
 - [ ] BIOS: restore power on AC loss ⚠️ current setting unknown — on site only
       (reboot into BIOS; the board has no remote management). Deferred: until then a
@@ -77,9 +77,10 @@ Log: `docs/sessions/2026-11-24.md`. Runbook: `docs/runbooks/remote-access.md`.
 
 Remote rules and recovery: `docs/runbooks/remote-access.md`.
 
-## Model serving, Phase 2 (the container) — paused for remote access
+## Current work — model serving, Phase 2 (the container)
 
-Plan: `docs/plans/model-serving.md`. Container log: `docs/sessions/2026-11-14.md`.
+Plan: `docs/plans/model-serving.md`. Logs: `docs/sessions/2026-11-14.md` (container),
+`docs/sessions/2026-12-19.md` (GPU passthrough).
 
 - [x] **Host driver done** (plan Phase 1): NVIDIA 595.104.02, open kernel modules,
       `.run` + DKMS, verified 2026-11-11 (`docs/sessions/2026-11-11.md`). The installer
@@ -96,16 +97,21 @@ Plan: `docs/plans/model-serving.md`. Container log: `docs/sessions/2026-11-14.md
       `nvidia_uvm`) + `/etc/udev/rules.d/70-nvidia.rules` (`udevadm verify` passed)
 - [ ] ⚠️ Prove it: after the next host reboot (**on site only**), `ls -l /dev/nvidia*`
       shows boot-time timestamps without running `nvidia-smi` first
-- [ ] CT 200 has no `onboot` — set it once GPU passthrough works
-- [ ] **Pass the GPU into container 200**; install the driver's user-space half
-      (`--no-kernel-module`); `nvidia-smi` inside
-- [ ] **PSU load test inside the LXC** (~30 min CUDA stress) — gates Ollama
+- [x] **GPU passed into CT 200** (2026-12-19): snapshot `pre-gpu`, then `dev0`–`dev3`
+      = `/dev/nvidia0`, `nvidiactl`, `nvidia-uvm`, `nvidia-uvm-tools` (by path); driver
+      userspace 595.104.02 via `.run --no-kernel-module`; **`nvidia-smi` inside shows the
+      2070 Super**, CUDA 13.2
+- [ ] CT 200 `onboot` — **leave off until the boot trigger is proven**: a `devN` path
+      missing at start makes the container fail to start
+- [ ] **PSU load test inside the LXC** (~30 min CUDA stress) — gates Ollama.
+      **On site only** ← next
 - [ ] Ollama → desktop endpoint → gateway
 
 DKMS built the module for 7.0.14-26 only; the 7.0.2-6 fallback kernel boots
 without the NVIDIA module (recovery only). Run long installs over SSH inside `tmux`.
-⚠️ An idle tmux session `nvidia` may still be running on the host; harmless, close
-with `tmux kill-session -t nvidia`.
+An idle tmux session `nvidia` (from 2026-11-11) is still running on the host
+(confirmed 2026-12-19); harmless, close with `tmux kill-session -t nvidia`. The
+installer copy also sits in CT 200's `/root` (404 MB); delete once settled.
 
 ## Storage — IronWolfs kept
 
@@ -131,8 +137,8 @@ rebooting, then reseat the 970, then suspect the PSU. Write-up:
 
 | # | Item | Notes |
 |---|---|---|
-| 0 | Remote access | Current work, above (ADR 0008) |
-| 1 | GPU into container 200, then the PSU load test inside it | Passthrough can be done remotely; the load test and boot-trigger reboot need someone on site |
+| 0 | Remote access | Working (phone verified); laptop Tailscale + key pending (ADR 0008) |
+| 1 | PSU load test inside CT 200 | Current work. GPU passthrough done 2026-12-19; the load test and boot-trigger reboot need someone on site |
 | 2 | Storage | IronWolfs = Vault mirror (decided 2026-11-22); 14TB pair not ordered. Measure the irreplaceable data on the desktop, then burn in the IronWolfs |
 | 3 | DHCP reservations for `.169` (host) and `.164` (CT 200) | On the router — prevents an address conflict; the model endpoint needs `.164` stable |
 | 4 | Security basics | Before real data or Home Assistant: check no port forwards + UPnP off; **IPv6 inbound blocked on the router** (CT 200 has a global IPv6 address); strong root password in a manager; web UI 2FA; Proxmox firewall. SSH keys done 2026-11-24 |

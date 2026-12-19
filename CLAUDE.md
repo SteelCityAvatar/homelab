@@ -18,8 +18,8 @@ the 970, web UI `https://192.168.1.169:8006`, SSH `root@192.168.1.169` (key auth
 the desktop: Claude Code can run server commands as
 `ssh -o BatchMode=yes root@192.168.1.169 "<cmd>"`, each one approved). Tailscale on
 the host for remote access (ADR 0008). The NVIDIA driver is installed (595.104.02,
-verified) and the model-serving container (ID 200, `192.168.1.164`) exists; GPU
-passthrough is next. Data drives: the 2x 4TB IronWolfs are kept; 2x 14TB recerts are
+verified) and the GPU is passed into the model-serving container (ID 200,
+`192.168.1.164`), verified with `nvidia-smi` inside; the PSU load test (on site) is next. Data drives: the 2x 4TB IronWolfs are kept; 2x 14TB recerts are
 a later purchase, not ordered (plan in `HANDOFF.md`).
 **Read `HANDOFF.md` first** for the current step and open items. To bring the repo
 up to date after work, use the `update-repo` skill.
