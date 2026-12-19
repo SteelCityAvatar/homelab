@@ -106,7 +106,8 @@ Plan: `docs/plans/model-serving.md`. Logs: `docs/sessions/2026-11-14.md` (contai
 - [x] **Remote light-load test, 2026-12-19** — GPU capped at **150 W** on the host
       (`nvidia-smi -pl 150`, persistence mode on; both **reset at reboot**). Ollama
       0.40.24 installed in CT 200 (needed `curl` + `zstd`), `llama3.2:3b` pulled and
-      looped for 10 min: ~149 W sustained at 96 % util, temp level in the high 40s °C.
+      looped for 10 min — **passed**: max 152 W, ~149 W sustained at 96 % util, max 48 °C,
+      no errors.
       Log: `docs/sessions/2026-12-19.md` step 12. Light models OK **under the cap**
 - [ ] **Full PSU load test** (~30 min at the stock 215 W) — **on site only** ← next.
       Until then keep the 150 W cap; after any host reboot re-apply
