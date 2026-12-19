@@ -103,9 +103,16 @@ Plan: `docs/plans/model-serving.md`. Logs: `docs/sessions/2026-11-14.md` (contai
       2070 Super**, CUDA 13.2
 - [ ] CT 200 `onboot` — **leave off until the boot trigger is proven**: a `devN` path
       missing at start makes the container fail to start
-- [ ] **PSU load test inside the LXC** (~30 min CUDA stress) — gates Ollama.
-      **On site only** ← next
-- [ ] Ollama → desktop endpoint → gateway
+- [x] **Remote light-load test, 2026-12-19** — GPU capped at **150 W** on the host
+      (`nvidia-smi -pl 150`, persistence mode on; both **reset at reboot**). Ollama
+      0.40.24 installed in CT 200 (needed `curl` + `zstd`), `llama3.2:3b` pulled and
+      looped for 10 min: ~149 W sustained at 96 % util, temp level in the high 40s °C.
+      Log: `docs/sessions/2026-12-19.md` step 12. Light models OK **under the cap**
+- [ ] **Full PSU load test** (~30 min at the stock 215 W) — **on site only** ← next.
+      Until then keep the 150 W cap; after any host reboot re-apply
+      `nvidia-smi -pm 1 && nvidia-smi -pl 150` before running models
+- [ ] Ollama → desktop endpoint → gateway. Ollama listens on `127.0.0.1:11434` inside
+      CT 200 only (not yet on the LAN)
 
 DKMS built the module for 7.0.14-26 only; the 7.0.2-6 fallback kernel boots
 without the NVIDIA module (recovery only). Run long installs over SSH inside `tmux`.
