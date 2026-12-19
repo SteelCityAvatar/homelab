@@ -82,7 +82,7 @@ Detailed plan: `docs/plans/model-serving.md`.
       partial 2026-12-19: 10 min at a 150 W GPU cap, power and heat OK (max 48 °C); full
       stock-power test on site
 - [x] Ollama (or llama.cpp) on the 2070 Super — Ollama 0.40.24 in CT 200, `llama3.2:3b`,
-      on the GPU (2026-12-19); container memory fix and LAN binding pending
+      on the GPU (2026-12-19); memory re-test and LAN binding pending
 - [ ] Ollama on the desktop, bound to LAN
 - [ ] LiteLLM gateway with health-check + fallback chain
 - [ ] Verify graceful degradation: launch a game, confirm the router stops

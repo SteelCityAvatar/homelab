@@ -51,7 +51,8 @@ Web UI `https://192.168.1.169:8006` · SSH `ssh root@192.168.1.169` (desktop key
 "<cmd>"`). Boot + VMs on the 970 EVO Plus (ext4 + LVM-thin). Kernel parameter
 `nvme_core.default_ps_max_latency_us=0` (APST off, see incident below).
 Last checked 2026-12-19 15:51: restarted 15:50 after an accidental power cut; root
-filesystem `rw`, no failed units. **CT 200 is stopped and the GPU cap is off.**
+filesystem `rw`, no failed units. CT 200 running again
+(12 GB, `onboot`), Ollama active, GPU capped at 150 W.
 
 ## Remote access (ADR 0008) — working; laptop pending
 
@@ -86,7 +87,7 @@ Plan: `docs/plans/model-serving.md`. Logs: `docs/sessions/2026-11-14.md` (contai
       `.run` + DKMS, verified 2026-11-11 (`docs/sessions/2026-11-11.md`). The installer
       is kept at `/root/NVIDIA-Linux-x86_64-595.104.02.run` for the container
 - [x] Container **200 `model-serving`** created and started 2026-11-14: Debian 13,
-      unprivileged, nesting, 4 cores, 8 GB, 100 GB thin on `local-lvm`, DHCP.
+      unprivileged, nesting, 4 cores, 12 GB (8 GB until 2026-12-19), 100 GB thin on `local-lvm`, DHCP.
       Enter with `pct enter 200` (no root password set)
 - [x] Container on the LAN: `192.168.1.164/24` via DHCP (2026-11-22). ⚠️ Not
       reserved; reserve it on the router alongside `.169` before Ollama goes live
@@ -101,26 +102,20 @@ Plan: `docs/plans/model-serving.md`. Logs: `docs/sessions/2026-11-14.md` (contai
       = `/dev/nvidia0`, `nvidiactl`, `nvidia-uvm`, `nvidia-uvm-tools` (by path); driver
       userspace 595.104.02 via `.run --no-kernel-module`; **`nvidia-smi` inside shows the
       2070 Super**, CUDA 13.2
-- [ ] **CT 200 memory** ← next: `llama-server` was killed at the 8 GB limit after ~8 min
-      of load (2026-12-19, step 14). Raise the limit or shrink the prompt cache, re-test
-      **Resume here** (remote-safe, proposed, not run yet), on the host:
-      ```bash
-      pct set 200 --memory 12288 --onboot 1
-      nvidia-smi -pm 1 && nvidia-smi -pl 150
-      pct start 200
-      pct exec 200 -- systemctl is-active ollama
-      ```
-      Then repeat the light-load test (`/root/loadtest.sh`; it overwrites the first
-      run's CSV, so copy that first) and check `dmesg` for `oom|killed process`
-- [ ] CT 200 `onboot` — unblocked now the boot trigger is proven; not set yet, so start
-      it by hand after a host restart (`pct start 200`)
+- [x] **CT 200 memory raised to 12 GB** (2026-12-19) after `llama-server` was killed at
+      the 8 GB limit ~8 min into the load test (log step 14)
+- [ ] **Re-test under load** ← next, when convenient (remote-safe, ~10 min): run
+      `/root/loadtest2.sh` in `tmux` on the host, then check
+      `dmesg | grep -iE 'oom|killed process|xid'`
+- [x] CT 200 `onboot` set 2026-12-19. ⚠️ The 150 W cap does **not** survive a reboot,
+      so after one CT 200 starts by itself **uncapped**
 - [x] **Remote light-load test, 2026-12-19** — GPU capped at **150 W** on the host
       (`nvidia-smi -pl 150`, persistence mode on; both **reset at reboot**). Ollama
       0.40.24 installed in CT 200 (needed `curl` + `zstd`), `llama3.2:3b` pulled and
       looped for 10 min — power and heat OK: max 152 W, ~149 W sustained at 96 % util, max 48 °C;
       **one out-of-memory kill**.
       Log: `docs/sessions/2026-12-19.md` step 12. Short use is OK
-      **under the cap**; fix memory before sustained use
+      **under the cap**; re-test memory before sustained use
 - [ ] **Full PSU load test** (~30 min at the stock 215 W) — **on site only**.
       Until then keep the 150 W cap; after any host reboot re-apply
       `nvidia-smi -pm 1 && nvidia-smi -pl 150` before running models
@@ -158,7 +153,7 @@ rebooting, then reseat the 970, then suspect the PSU. Write-up:
 | # | Item | Notes |
 |---|---|---|
 | 0 | Remote access | Working (phone verified); laptop Tailscale + key pending (ADR 0008) |
-| 1 | CT 200 memory limit, then the full PSU load test | Current work. Memory fix can be done remotely; the PSU test needs someone on site |
+| 1 | CT 200 memory re-test, then the full PSU load test | Current work. The re-test can be done remotely; the PSU test needs someone on site |
 | 2 | Storage | IronWolfs = Vault mirror (decided 2026-11-22); 14TB pair not ordered. Measure the irreplaceable data on the desktop, then burn in the IronWolfs |
 | 3 | DHCP reservations for `.169` (host) and `.164` (CT 200) | On the router — prevents an address conflict; the model endpoint needs `.164` stable |
 | 4 | Security basics | Before real data or Home Assistant: check no port forwards + UPnP off; **IPv6 inbound blocked on the router** (CT 200 has a global IPv6 address); strong root password in a manager; web UI 2FA; Proxmox firewall. SSH keys done 2026-11-24 |
