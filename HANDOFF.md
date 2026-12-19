@@ -50,7 +50,7 @@ Web UI `https://192.168.1.169:8006` · SSH `ssh root@192.168.1.169` (desktop key
 2026-11-24 — Claude Code can run commands with `ssh -o BatchMode=yes root@192.168.1.169
 "<cmd>"`). Boot + VMs on the 970 EVO Plus (ext4 + LVM-thin). Kernel parameter
 `nvme_core.default_ps_max_latency_us=0` (APST off, see incident below).
-Last checked 2026-12-19 15:51: restarted 15:50 after an accidental power cut; root
+Last checked 2026-12-19 16:00, after a clean test reboot at 15:57 (back in 48 s): root
 filesystem `rw`, no failed units. CT 200 running again
 (12 GB, `onboot`), Ollama active, GPU capped at 150 W.
 
@@ -108,8 +108,8 @@ Plan: `docs/plans/model-serving.md`. Logs: `docs/sessions/2026-11-14.md` (contai
       `/root/loadtest2.sh` in `tmux` on the host, then check
       `dmesg | grep -iE 'oom|killed process|xid'`
 - [x] CT 200 `onboot` set 2026-12-19. The 150 W cap is set at
-      boot, before guests start, by `nvidia-power-cap.service` on the host (tested by
-      starting it; ⚠️ not yet through a reboot)
+      boot, before guests start, by `nvidia-power-cap.service` on the host (proven by
+      a reboot 2026-12-19, along with CT 200 and Ollama starting by themselves)
 - [x] **Remote light-load test, 2026-12-19** — GPU capped at **150 W** on the host
       (`nvidia-smi -pl 150`, persistence mode on; re-applied at boot by
       `nvidia-power-cap.service`). Ollama
