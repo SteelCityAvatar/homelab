@@ -77,12 +77,12 @@ Detailed plan: `docs/plans/model-serving.md`.
       verified 2026-11-11
 - [x] LXC with GPU device passthrough — container 200 `model-serving` (2026-11-14,
       `.164`); GPU passed in and driver userspace installed, `nvidia-smi` verified inside
-      2026-12-19. Host boot trigger written 2026-11-24, unproven until a reboot
+      2026-12-19. Host boot trigger written 2026-11-24, proven by a restart 2026-12-19
 - [ ] PSU load test under sustained GPU load, run inside that LXC (`bom.md` #23 c) —
-      partial 2026-12-19: 10 min passed with the GPU capped at 150 W (max 48 °C); full
+      partial 2026-12-19: 10 min at a 150 W GPU cap, power and heat OK (max 48 °C); full
       stock-power test on site
 - [x] Ollama (or llama.cpp) on the 2070 Super — Ollama 0.40.24 in CT 200, `llama3.2:3b`,
-      on the GPU (2026-12-19); LAN binding later
+      on the GPU (2026-12-19); container memory fix and LAN binding pending
 - [ ] Ollama on the desktop, bound to LAN
 - [ ] LiteLLM gateway with health-check + fallback chain
 - [ ] Verify graceful degradation: launch a game, confirm the router stops

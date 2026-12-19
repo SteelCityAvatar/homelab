@@ -40,8 +40,8 @@ anything destructive, mark unverified items ⚠️).
    stay on. Reach it by SSH over Tailscale + `tmux attach`.
 4. **Unique Profile on `steel`** (optional, later): run the MCP server on the host
    over SSH so desktop and laptop share one profile.
-5. Model serving: GPU passthrough into CT 200 is **done** (2026-12-19). What's left
-   (PSU load test, boot-trigger reboot) is on-site only.
+5. Model serving: GPU passthrough into CT 200 is **done** (2026-12-19). Boot trigger
+   proven the same day. The full PSU load test is on-site only.
 
 ## Server at a glance
 
@@ -50,7 +50,8 @@ Web UI `https://192.168.1.169:8006` · SSH `ssh root@192.168.1.169` (desktop key
 2026-11-24 — Claude Code can run commands with `ssh -o BatchMode=yes root@192.168.1.169
 "<cmd>"`). Boot + VMs on the 970 EVO Plus (ext4 + LVM-thin). Kernel parameter
 `nvme_core.default_ps_max_latency_us=0` (APST off, see incident below).
-Last checked 2026-12-19: up 45 days, load 0.02, root filesystem `rw`.
+Last checked 2026-12-19 15:51: restarted 15:50 after an accidental power cut; root
+filesystem `rw`, no failed units. **CT 200 is stopped and the GPU cap is off.**
 
 ## Remote access (ADR 0008) — working; laptop pending
 
@@ -72,8 +73,7 @@ Log: `docs/sessions/2026-11-24.md`. Runbook: `docs/runbooks/remote-access.md`.
 - [ ] Laptop SSH key — steps above; can be done remotely via the web UI shell
 - [ ] BIOS: restore power on AC loss ⚠️ current setting unknown — on site only
       (reboot into BIOS; the board has no remote management). Deferred: until then a
-      power cut leaves `steel` off until someone is on site. Do it on the same reboot
-      that proves the NVIDIA boot trigger
+      power cut leaves `steel` off until someone is on site
 
 Remote rules and recovery: `docs/runbooks/remote-access.md`.
 
@@ -95,21 +95,24 @@ Plan: `docs/plans/model-serving.md`. Logs: `docs/sessions/2026-11-14.md` (contai
       boot**. Nothing NVIDIA in `/etc/modules-load.d/` or `/etc/udev/rules.d/`
 - [x] Boot trigger written 2026-11-24: `/etc/modules-load.d/nvidia.conf` (`nvidia`,
       `nvidia_uvm`) + `/etc/udev/rules.d/70-nvidia.rules` (`udevadm verify` passed)
-- [ ] ⚠️ Prove it: after the next host reboot (**on site only**), `ls -l /dev/nvidia*`
-      shows boot-time timestamps without running `nvidia-smi` first
+- [x] Boot trigger **proven 2026-12-19**: after a restart, `/dev/nvidia*` carried
+      boot-time timestamps
 - [x] **GPU passed into CT 200** (2026-12-19): snapshot `pre-gpu`, then `dev0`–`dev3`
       = `/dev/nvidia0`, `nvidiactl`, `nvidia-uvm`, `nvidia-uvm-tools` (by path); driver
       userspace 595.104.02 via `.run --no-kernel-module`; **`nvidia-smi` inside shows the
       2070 Super**, CUDA 13.2
-- [ ] CT 200 `onboot` — **leave off until the boot trigger is proven**: a `devN` path
-      missing at start makes the container fail to start
+- [ ] **CT 200 memory** ← next: `llama-server` was killed at the 8 GB limit after ~8 min
+      of load (2026-12-19, step 14). Raise the limit or shrink the prompt cache, re-test
+- [ ] CT 200 `onboot` — unblocked now the boot trigger is proven; not set yet, so start
+      it by hand after a host restart (`pct start 200`)
 - [x] **Remote light-load test, 2026-12-19** — GPU capped at **150 W** on the host
       (`nvidia-smi -pl 150`, persistence mode on; both **reset at reboot**). Ollama
       0.40.24 installed in CT 200 (needed `curl` + `zstd`), `llama3.2:3b` pulled and
-      looped for 10 min — **passed**: max 152 W, ~149 W sustained at 96 % util, max 48 °C,
-      no errors.
-      Log: `docs/sessions/2026-12-19.md` step 12. Light models OK **under the cap**
-- [ ] **Full PSU load test** (~30 min at the stock 215 W) — **on site only** ← next.
+      looped for 10 min — power and heat OK: max 152 W, ~149 W sustained at 96 % util, max 48 °C;
+      **one out-of-memory kill**.
+      Log: `docs/sessions/2026-12-19.md` step 12. Short use is OK
+      **under the cap**; fix memory before sustained use
+- [ ] **Full PSU load test** (~30 min at the stock 215 W) — **on site only**.
       Until then keep the 150 W cap; after any host reboot re-apply
       `nvidia-smi -pm 1 && nvidia-smi -pl 150` before running models
 - [ ] Ollama → desktop endpoint → gateway. Ollama listens on `127.0.0.1:11434` inside
@@ -146,7 +149,7 @@ rebooting, then reseat the 970, then suspect the PSU. Write-up:
 | # | Item | Notes |
 |---|---|---|
 | 0 | Remote access | Working (phone verified); laptop Tailscale + key pending (ADR 0008) |
-| 1 | PSU load test inside CT 200 | Current work. GPU passthrough done 2026-12-19; the load test and boot-trigger reboot need someone on site |
+| 1 | CT 200 memory limit, then the full PSU load test | Current work. Memory fix can be done remotely; the PSU test needs someone on site |
 | 2 | Storage | IronWolfs = Vault mirror (decided 2026-11-22); 14TB pair not ordered. Measure the irreplaceable data on the desktop, then burn in the IronWolfs |
 | 3 | DHCP reservations for `.169` (host) and `.164` (CT 200) | On the router — prevents an address conflict; the model endpoint needs `.164` stable |
 | 4 | Security basics | Before real data or Home Assistant: check no port forwards + UPnP off; **IPv6 inbound blocked on the router** (CT 200 has a global IPv6 address); strong root password in a manager; web UI 2FA; Proxmox firewall. SSH keys done 2026-11-24 |

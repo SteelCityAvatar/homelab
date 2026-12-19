@@ -28,7 +28,7 @@ IDs: VMs in the 100s, containers in the 200s.
 
 | ID | Type | Name | Resources (limits) | Storage | Network | Created |
 |---|---|---|---|---|---|---|
-| 200 | LXC, unprivileged, nesting | `model-serving` | 4 cores, 8 GB RAM, 512 MB swap | 100 GB thin, `local-lvm` | `vmbr0`, DHCP → `192.168.1.164` (⚠️ not reserved) | 2026-11-14. GPU: `dev0`–`dev3` = `/dev/nvidia0`, `nvidiactl`, `nvidia-uvm`, `nvidia-uvm-tools` (2026-12-19). Snapshot `pre-gpu`. No `onboot` until the boot trigger is proven |
+| 200 | LXC, unprivileged, nesting | `model-serving` | 4 cores, 8 GB RAM, 512 MB swap | 100 GB thin, `local-lvm` | `vmbr0`, DHCP → `192.168.1.164` (⚠️ not reserved) | 2026-11-14. GPU: `dev0`–`dev3` = `/dev/nvidia0`, `nvidiactl`, `nvidia-uvm`, `nvidia-uvm-tools` (2026-12-19). Snapshot `pre-gpu`. No `onboot` yet. ⚠️ 8 GB is too small under sustained load (2026-12-19) |
 
 Template: `debian-13-standard_13.6-1_amd64.tar.zst` on `local`.
 
@@ -40,9 +40,9 @@ Template: `debian-13-standard_13.6-1_amd64.tar.zst` on `local`.
 - [x] Tailscale installed and `steel` joined the tailnet — 2026-11-24
 - [ ] Tailscale: disable key expiry for `steel` — deferred; ⚠️ expires ≈ 2027-05-23
 - [ ] BIOS: restore power on AC loss
-- [ ] NVIDIA device files at boot — `/etc/modules-load.d/nvidia.conf` +
-      `/etc/udev/rules.d/70-nvidia.rules` written 2026-11-24; ⚠️ unproven until an
-      on-site reboot
+- [x] NVIDIA device files at boot — `/etc/modules-load.d/nvidia.conf` +
+      `/etc/udev/rules.d/70-nvidia.rules` written 2026-11-24; proven by a
+      restart 2026-12-19
 
 - [x] Enterprise repos off, no-subscription on, `apt full-upgrade` — 2026-10-31
 - [ ] **Cap ZFS ARC.** Total RAM is 32GB and it is the real ceiling on this

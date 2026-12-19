@@ -63,8 +63,8 @@ build. Items marked ⚠️ get verified at the time, not assumed.
       host's `.run`, then `--no-kernel-module --silent`, run in host `tmux` (2026-12-19)
 - [x] Verify `nvidia-smi` works **inside** the container — 2070 SUPER, 595.104.02,
       CUDA 13.2 (2026-12-19)
-- [ ] `onboot` for CT 200 — only after the host boot trigger is proven (a missing
-      `devN` path blocks container start)
+- [ ] Fix CT 200 memory: `llama-server` killed at the 8 GB limit under load (2026-12-19)
+- [ ] `onboot` for CT 200 — unblocked: host boot trigger proven 2026-12-19
 - [ ] **PSU load test — gates Ollama:** ~30 min of large matrix multiplies (PyTorch) in
       one tmux pane, `nvidia-smi` in another, listening to the PSU. Any reboot or
       shutdown under load → replace the PSU (`bom.md` #23 b)
