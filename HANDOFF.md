@@ -107,18 +107,21 @@ Plan: `docs/plans/model-serving.md`. Logs: `docs/sessions/2026-11-14.md` (contai
 - [ ] **Re-test under load** ← next, when convenient (remote-safe, ~10 min): run
       `/root/loadtest2.sh` in `tmux` on the host, then check
       `dmesg | grep -iE 'oom|killed process|xid'`
-- [x] CT 200 `onboot` set 2026-12-19. ⚠️ The 150 W cap does **not** survive a reboot,
-      so after one CT 200 starts by itself **uncapped**
+- [x] CT 200 `onboot` set 2026-12-19. The 150 W cap is set at
+      boot, before guests start, by `nvidia-power-cap.service` on the host (tested by
+      starting it; ⚠️ not yet through a reboot)
 - [x] **Remote light-load test, 2026-12-19** — GPU capped at **150 W** on the host
-      (`nvidia-smi -pl 150`, persistence mode on; both **reset at reboot**). Ollama
+      (`nvidia-smi -pl 150`, persistence mode on; re-applied at boot by
+      `nvidia-power-cap.service`). Ollama
       0.40.24 installed in CT 200 (needed `curl` + `zstd`), `llama3.2:3b` pulled and
       looped for 10 min — power and heat OK: max 152 W, ~149 W sustained at 96 % util, max 48 °C;
       **one out-of-memory kill**.
       Log: `docs/sessions/2026-12-19.md` step 12. Short use is OK
       **under the cap**; re-test memory before sustained use
 - [ ] **Full PSU load test** (~30 min at the stock 215 W) — **on site only**.
-      Until then keep the 150 W cap; after any host reboot re-apply
-      `nvidia-smi -pm 1 && nvidia-smi -pl 150` before running models
+      Until then keep the 150 W cap; after a host reboot confirm it with
+      `nvidia-smi --query-gpu=power.limit --format=csv`. For the full test, raise it
+      with `nvidia-smi -pl 215`
 - [ ] Ollama → desktop endpoint → gateway. Ollama listens on `127.0.0.1:11434` inside
       CT 200 only (not yet on the LAN)
 
