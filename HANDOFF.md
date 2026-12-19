@@ -103,6 +103,15 @@ Plan: `docs/plans/model-serving.md`. Logs: `docs/sessions/2026-11-14.md` (contai
       2070 Super**, CUDA 13.2
 - [ ] **CT 200 memory** ← next: `llama-server` was killed at the 8 GB limit after ~8 min
       of load (2026-12-19, step 14). Raise the limit or shrink the prompt cache, re-test
+      **Resume here** (remote-safe, proposed, not run yet), on the host:
+      ```bash
+      pct set 200 --memory 12288 --onboot 1
+      nvidia-smi -pm 1 && nvidia-smi -pl 150
+      pct start 200
+      pct exec 200 -- systemctl is-active ollama
+      ```
+      Then repeat the light-load test (`/root/loadtest.sh`; it overwrites the first
+      run's CSV, so copy that first) and check `dmesg` for `oom|killed process`
 - [ ] CT 200 `onboot` — unblocked now the boot trigger is proven; not set yet, so start
       it by hand after a host restart (`pct start 200`)
 - [x] **Remote light-load test, 2026-12-19** — GPU capped at **150 W** on the host
